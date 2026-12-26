@@ -1,58 +1,28 @@
-# Gaia DR4 downloader
+# Gaia symbiotic star study
 
-Downloads epoch RVS spectra and single-lined epoch radial velocities for the
-sources listed in `input/targets.csv`. Requires Python 3.10 or newer.
-
-## Setup
+The downloader lives in the independent [gaiafetch](https://github.com/sonithls/gaiafetch)
+repository. From the root of a fresh `gaia_syst` checkout, clone it once and
+prepare the Python environment with Python 3.10 or newer.
 
 ```bash
+git clone https://github.com/sonithls/gaiafetch.git gaiafetch
 python3 -m venv .venv
-./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python -m pip install -e ./gaiafetch
 ```
 
-Create `.env` from `.env.example` if it does not already exist. Enter ESA
-credentials in `GAIA_USERNAME` and `GAIA_PASSWORD`, and the raw AIP API token
-in `AIP_TOKEN`. Existing environment variables take precedence over `.env`.
-Keep `.env` private; it is excluded from Git. Obtain the AIP token from your
-Gaia@AIP account's **API Token** menu.
+Keep the study's private `.env` and `input/targets.csv` in this directory.
+For a new setup, use `gaiafetch/.env.example` as the template and follow
+the [downloader instructions](gaiafetch/README.md) for the target CSV.
 
-Keep target names and Gaia source IDs in `input/targets.csv`, with the header
-`name,source_id` and one target per row. The entire `input/` folder is excluded
-from Git. Source IDs must be exact positive integers; names become output folder
-names and must be unique, without slashes. Add or remove targets in the CSV
-without editing Python code.
-
-## Run
+Run from the `gaia_syst` root, choosing either `aip` or `esa`.
 
 ```bash
-./.venv/bin/python gaia_downloader.py
-./.venv/bin/python gaia_downloader.py --provider aip
-./.venv/bin/python gaia_downloader.py --provider aip --input input/targets.csv
-./.venv/bin/python gaia_downloader.py --help
+./.venv/bin/gaiafetch --provider aip
 ```
 
-Options include `--input PATH`, `--output PATH`, `--env-file PATH`, `--refresh`, `--retries 3`,
-`--retry-delay 20`, and `--timeout 120` (AIP only). Retries apply to individual
-products; an initial login or connection failure stops the run. Provider choice
-is explicit; there is no automatic fallback.
+The command reads `.env` and `input/targets.csv` from the working directory.
+For notebooks, select the same virtual environment and pass an explicit
+`env_file` if the notebook runs from a different directory.
 
-The default output is `~/GAIA_DR4/downloads/<star>/<product>/`. ESA downloads
-are VOTable ZIP archives. AIP radial velocities are saved as FITS tables; spectra are saved as
-VOTables to preserve variable-length arrays and masked values. Valid existing files are reused unless `--refresh` is specified.
-Downloads use temporary files and replace the destination only after validation.
-A missing or empty product is reported as failed. Exit status is 0 only when
-all products succeed; otherwise it is 1.
-
-## Code layout
-
-- `gaia_downloader.py`: command-line options, environment configuration, ESA login,
-  validation, retries, and the final report.
-- `gaia_aip.py`: AIP token session, TAP queries, Data Delivery jobs, and cleanup.
-- `requirements.txt`: dependencies for both providers.
-
-The AIP implementation follows its published Data Delivery example. Service
-outages may return HTTP 502 or 503; retry the command once the service recovers.
-
-AIP documentation:
-https://gaia.aip.de/files/cms/services/data-delivery-service/
-https://gaia.aip.de/cms/services/scripted-access/
+The parent repository ignores `gaiafetch/`. Use `git -C gaiafetch status`
+to review changes to the downloader separately.

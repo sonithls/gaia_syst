@@ -1,4 +1,0 @@
-astroquery>=0.4.12
-python-dotenv>=1.0
-pyvo>=1.7
-requests>=2.26

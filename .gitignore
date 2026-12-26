@@ -149,8 +149,13 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
-# Environments
+# Independent downloader checkout
+/gaiafetch/
+
+# Local targets
 /input/
+
+# Environments
 .env
 .envrc
 .venv
